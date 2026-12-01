@@ -51,74 +51,11 @@ jobs:
           done
           (
             cd "$stage"
-            sha256sum -- "${names[@]}"
-          ) >"$stage/SHA256SUMS"
-          gh release upload "$TAG" "${uploads[@]}" "$stage/SHA256SUMS" --clobber
-
-  setup-windows:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout the release tag
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: installer/windows/go.mod
-
-      - name: Build the Windows installer
-        env:
-          HCLOUD_RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$HCLOUD_RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Invalid release tag: $HCLOUD_RELEASE_TAG (expected vA.B.C, for example v1.2.0)" >&2
-            exit 1
-          fi
-          bash installer/windows/build.sh
-
-      - name: Upload the Windows installer
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
-        run: |
-          set -euo pipefail
-          version=${TAG#v}
-          gh release upload "$TAG" "installer/windows/hcloudSetup-windows-x64-${version}.exe" --clobber
-
-  setup-macos:
-    runs-on: macos-latest
-    steps:
-      - name: Checkout the release tag
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
-
-      - name: Build the macOS installers
-        env:
-          HCLOUD_RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
-        run: |
-          set -euo pipefail
-          if [[ ! "$HCLOUD_RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Invalid release tag: $HCLOUD_RELEASE_TAG (expected vA.B.C, for example v1.2.0)" >&2
-            exit 1
-          fi
-          bash installer/macos/pkg/build.sh
-
-      - name: Upload the macOS installers
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
-        run: |
-          set -euo pipefail
-          version=${TAG#v}
-          gh release upload "$TAG" \
-            "dist/hcloudsetup-darwin-arm64-${version}.pkg" \
-            "dist/hcloudsetup-darwin-arm64-${version}.dmg" \
-            "dist/hcloudsetup-darwin-x64-${version}.pkg" \
-            "dist/hcloudsetup-darwin-x64-${version}.dmg" \
-            "dist/hcloudsetup-darwin-universal-${version}.pkg" \
-            "dist/hcloudsetup-darwin-universal-${version}.dmg" \
-            --clobber
+            for name in "${names[@]}"; do
+              sha256sum -- "$name" >"${name}.sha256"
+            done
+          )
+          for name in "${names[@]}"; do
+            uploads+=("$stage/${name}.sha256")
+          done
+          gh release upload "$TAG" "${uploads[@]}" --clobber

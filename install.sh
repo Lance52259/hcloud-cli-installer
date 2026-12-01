@@ -44,6 +44,7 @@ Huawei Cloud CLI installer
 Linux and macOS support amd64 and arm64.
 The archive name is huaweicloud-cli-<os>-<arch>.tar.gz.
 The program is installed to ${INSTALL_DIR}/${BIN_NAME}.
+On Windows, download huaweicloud-cli-windows-amd64.zip from the release.
 
 To point this script at another GitHub repository, change
 GITHUB_OWNER and GITHUB_REPO at the top of the script.
@@ -144,27 +145,32 @@ resolve_latest_tag() {
   printf '%s' "$tag"
 }
 
+expected_sha256() {
+  local path=$1
+  local name=$2
+  local line hash file
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line=${line%$'\r'}
+    line=${line#"${line%%[![:space:]]*}"}
+    [[ -z "$line" || "$line" == \#* ]] && continue
+    hash=$(printf '%s' "$line" | awk '{ print tolower($1) }')
+    file=$(printf '%s' "$line" | awk '{ print $2 }')
+    file=${file#\*}
+    if [[ "$hash" =~ ^[0-9a-f]{64}$ && ( -z "$file" || "$file" == "$name" ) ]]; then
+      printf '%s' "$hash"
+      return 0
+    fi
+  done <"$path"
+  return 1
+}
+
 verify_archive() {
   local archive_path=$1
-  local sums_path=$2
+  local checksum_path=$2
   local name=$3
   local expected actual
-  expected=$(awk -v name="$name" '
-    {
-      file = $2
-      sub(/\r$/, "", file)
-      sub(/^\*/, "", file)
-      if (file == name) {
-        print tolower($1)
-        exit
-      }
-    }
-  ' "$sums_path")
-  if [[ -z "$expected" ]]; then
-    abort "SHA256SUMS does not list ${name}."
-  fi
-  if [[ ! "$expected" =~ ^[0-9a-f]{64}$ ]]; then
-    abort "SHA256SUMS has an invalid checksum for ${name}."
+  if ! expected=$(expected_sha256 "$checksum_path" "$name"); then
+    abort "${name}.sha256 does not contain a SHA256 for ${name}."
   fi
   actual=$(file_sha256 "$archive_path")
   if [[ "$actual" != "$expected" ]]; then
@@ -289,7 +295,7 @@ case "$(uname -s)" in
   Linux) OS="linux" ;;
   Darwin) OS="darwin" ;;
   MINGW*|MSYS*|CYGWIN*)
-    abort "On Windows, download huaweicloud-cli-windows-amd64.zip from the release."
+    abort "On Windows, download huaweicloud-cli-windows-amd64.zip and huaweicloud-cli-windows-amd64.zip.sha256 from the release."
     ;;
   *)
     abort "this script supports Linux and macOS only."
@@ -324,10 +330,10 @@ release_root="https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/downloa
 say "Installing Huawei Cloud CLI ${VERSION} (${OS}/${ARCH})"
 
 download "${release_root}/${archive}" "${workdir}/${archive}"
-download "${release_root}/SHA256SUMS" "${workdir}/SHA256SUMS"
+download "${release_root}/${archive}.sha256" "${workdir}/${archive}.sha256"
 
 say "Verifying checksum"
-verify_archive "${workdir}/${archive}" "${workdir}/SHA256SUMS" "$archive"
+verify_archive "${workdir}/${archive}" "${workdir}/${archive}.sha256" "$archive"
 
 say "Extracting ${archive}"
 reject_unsafe_paths "${workdir}/${archive}" "${workdir}/archive-files"
