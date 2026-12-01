@@ -1,7 +1,7 @@
 // Windows 离线安装器。发布时编译为 hcloudSetup-windows-x64-<版本>.exe。
 // 构建前把 debug/huaweicloud-cli-windows-amd64.zip 复制到 payload/，并写入版本号与 SHA256：
 //
-//	HCLOUD_RELEASE_TAG=1.2.0 bash build.sh
+//	HCLOUD_RELEASE_TAG=v1.2.0 bash build.sh
 package main
 
 import (

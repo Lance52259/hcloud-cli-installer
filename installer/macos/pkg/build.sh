@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # 在 macOS 上生成离线安装包。
-# 用法：HCLOUD_RELEASE_TAG=1.2.0 bash installer/macos/pkg/build.sh
-# 产物在仓库 dist/ 下，文件名带版本号。签名和公证不在本脚本内完成。
+# 用法：HCLOUD_RELEASE_TAG=v1.2.0 bash installer/macos/pkg/build.sh
+# 发布标签是 vA.B.C。pkg 和 dmg 文件名，以及 pkg 版本号，使用去掉 v 的版本号。
+# 产物在仓库 dist/ 下。签名和公证不在本脚本内完成。
 
 set -euo pipefail
 
@@ -10,9 +11,13 @@ if [ "$(uname -s)" != "Darwin" ]; then
   exit 1
 fi
 
-tag=${HCLOUD_RELEASE_TAG:-}
-if [[ ! "$tag" =~ ^[A-Za-z0-9._+-]+$ ]]; then
-  printf '需要有效的 HCLOUD_RELEASE_TAG，例如 1.2.0。\n' >&2
+raw=${HCLOUD_RELEASE_TAG:-}
+if [[ "$raw" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+  tag="${BASH_REMATCH[1]}"
+elif [[ "$raw" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  tag=$raw
+else
+  printf '需要有效的 HCLOUD_RELEASE_TAG，例如 v1.2.0。\n' >&2
   exit 1
 fi
 

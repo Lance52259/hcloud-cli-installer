@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # 把 debug 中的 Windows x64 压缩包写入安装器。
-# 用法：HCLOUD_RELEASE_TAG=1.2.0 bash installer/windows/build.sh
+# 用法：HCLOUD_RELEASE_TAG=v1.2.0 bash installer/windows/build.sh
+# 发布标签是 vA.B.C。安装器文件名使用去掉 v 的版本号。
 set -euo pipefail
 
-tag=${HCLOUD_RELEASE_TAG:-}
-if [[ ! "$tag" =~ ^[A-Za-z0-9._+-]+$ ]]; then
-  printf '需要有效的 HCLOUD_RELEASE_TAG，例如 1.2.0。\n' >&2
+raw=${HCLOUD_RELEASE_TAG:-}
+if [[ "$raw" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+  tag="${BASH_REMATCH[1]}"
+elif [[ "$raw" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  tag=$raw
+else
+  printf '需要有效的 HCLOUD_RELEASE_TAG，例如 v1.2.0。\n' >&2
   exit 1
 fi
 
