@@ -32,43 +32,6 @@ abort() {
   exit 1
 }
 
-show_help() {
-  cat <<EOF
-
-Huawei Cloud CLI installer
-
--h, --help             Show this help and exit
--v, --version VERSION  Release tag to install. Default is latest.
-                       A tag must look like v1.2.0.
-
-Linux and macOS support amd64 and arm64.
-The archive name is huaweicloud-cli-<os>-<arch>.tar.gz.
-The program is installed to ${INSTALL_DIR}/${BIN_NAME}.
-On Windows, download huaweicloud-cli-windows-amd64.zip from the release.
-
-To point this script at another GitHub repository, change
-GITHUB_OWNER and GITHUB_REPO at the top of the script.
-The current values are ${GITHUB_OWNER}/${GITHUB_REPO}.
-
-Environment:
-  HCLOUD_INSTALL_DIR   Install directory. Default: /usr/local/bin
-
-Examples:
-  install.sh
-  install.sh -v v1.2.0
-  install.sh --version latest
-
-EOF
-}
-
-need_value() {
-  local flag=$1
-  local value=${2:-}
-  if [[ -z "$value" || "$value" == -* ]]; then
-    abort "${flag} requires a value."
-  fi
-}
-
 require_cmd() {
   local cmd=$1
   local hint=$2
@@ -140,7 +103,7 @@ resolve_latest_tag() {
   fi
   tag=$(printf '%s' "$body" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
   if [[ ! "$tag" =~ $TAG_PATTERN ]]; then
-    abort "invalid latest release tag: ${tag:-<empty>}." "A tag must look like v1.2.0."
+    abort "invalid latest release tag: ${tag:-<empty>}." "A tag must look like vA.B.C (e.g. v1.0.0)."
   fi
   printf '%s' "$tag"
 }
@@ -264,30 +227,9 @@ normalize_install_dir() {
   fi
 }
 
-VERSION="latest"
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    -h|--help)
-      show_help
-      exit 0
-      ;;
-    -v|--version)
-      need_value "$@"
-      VERSION=$2
-      shift 2
-      ;;
-    --version=*)
-      VERSION=${1#--version=}
-      if [[ -z "$VERSION" ]]; then
-        abort "--version requires a value."
-      fi
-      shift
-      ;;
-    *)
-      abort "unknown argument: ${1}."
-      ;;
-  esac
-done
+if [[ $# -ne 0 ]]; then
+  abort "this script installs the latest release and accepts no arguments."
+fi
 
 normalize_install_dir
 
@@ -309,20 +251,14 @@ case "$machine" in
   *) abort "only amd64 and arm64 are supported, found: ${machine}." ;;
 esac
 
-if [[ "$VERSION" != "latest" && ! "$VERSION" =~ $TAG_PATTERN ]]; then
-  abort "invalid version: ${VERSION}." "A tag must look like v1.2.0."
-fi
-
 require_cmd curl "curl is required."
 require_cmd tar "tar is required."
 
 workdir=$(mktemp -d)
 trap 'rm -rf "$workdir"' EXIT
 
-if [[ "$VERSION" == "latest" ]]; then
-  say "Resolving latest release"
-  VERSION=$(resolve_latest_tag) || exit 1
-fi
+say "Resolving latest release"
+VERSION=$(resolve_latest_tag) || exit 1
 
 archive="huaweicloud-cli-${OS}-${ARCH}.tar.gz"
 release_root="https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${VERSION}"
