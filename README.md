@@ -5,7 +5,7 @@ HWCloudCLI 尚未开源，也还没有官方发布仓库。本仓库暂时做两
 - 在 `debug/` 中存放当前调试用的 Linux、Windows 与 macOS 安装包
 - 预开发一键安装脚本。临时发布版本发到本仓库的 GitHub Releases
 
-`install.sh` 用 `-v` 或 `--version` 选择 Release 标签，下载 Linux 或 macOS 压缩包并安装到 `/usr/local/bin/hcloud`。脚本按 `huaweicloud/huaweicloud-cli` 的发布约定编写，当前组织名和仓库名仍指向本仓库，以后只改 `install.sh` 顶部的这两处。Windows 不运行这个脚本，直接下载 Release 中的 `huaweicloud-cli-windows-amd64.zip`。
+`install.sh` 下载最新 Release 中的 Linux 或 macOS 压缩包，并安装到 `/usr/local/bin/hcloud`。它按 `huaweicloud/huaweicloud-cli` 的发布约定编写，当前组织名和仓库名仍指向本仓库，以后只改 `install.sh` 顶部的这两处。Windows 不运行这个脚本，直接下载 Release 中的 `huaweicloud-cli-windows-amd64.zip`。
 
 ## 目录
 
@@ -54,29 +54,16 @@ HWCloudCLI 尚未开源，也还没有官方发布仓库。本仓库暂时做两
 
 ## 安装
 
-Linux 和 macOS 用 `install.sh` 安装。目标路径为 `/usr/local/bin/hcloud`，目录不可写时会使用 `sudo`。不带参数时先查询最新 Release 标签，再下载 `huaweicloud-cli-<os>-<arch>.tar.gz`，并用同一 Release 里的 `huaweicloud-cli-<os>-<arch>.tar.gz.sha256` 校验。标签必须是 `vA.B.C`。
+Linux 和 macOS 用 `install.sh` 安装。目标路径为 `/usr/local/bin/hcloud`，目录不可写时会使用 `sudo`。脚本先查询最新 Release 标签，再下载 `huaweicloud-cli-<os>-<arch>.tar.gz`，并用同一 Release 里的 `huaweicloud-cli-<os>-<arch>.tar.gz.sha256` 校验。标签必须是 `vA.B.C`。
 
 ```bash
 bash install.sh
-bash install.sh -v v1.2.0
-bash install.sh --version latest
 ```
 
 从 `master` 上的脚本远程执行：
 
 ```bash
-# 下载最新版本的 CLI
 curl -fsSL https://raw.githubusercontent.com/Lance52259/hcloud-cli-installer/master/install.sh | bash
-
-# 下载指定版本的 CLI
-curl -fsSL https://raw.githubusercontent.com/Lance52259/hcloud-cli-installer/master/install.sh | bash -s -- -v v1.2.0
 ```
 
-| 参数 | 说明 | 默认 |
-| --- | --- | --- |
-| `-h` | 显示帮助 | |
-| `-v`, `--version` | `latest`，或 `vA.B.C` 形式的 Release 标签 | `latest` |
-
 Windows 直接下载 Release 中的 `huaweicloud-cli-windows-amd64.zip`，并用同目录的 `huaweicloud-cli-windows-amd64.zip.sha256` 核对。`install.sh` 在 Windows 上不会安装。
-
-可用环境变量 `HCLOUD_INSTALL_DIR` 改 Linux 和 macOS 的安装位置。下载地址由脚本顶部的 `GITHUB_OWNER` 和 `GITHUB_REPO` 决定。
