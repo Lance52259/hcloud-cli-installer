@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 为目录中的安装包生成 SHA256SUMS。
+# 为目录中的安装包生成同名 .sha256 文件。
 # 只收录该目录下一层的 .tar.gz、.tgz 和 .zip，不进入子目录。
-# 结果写到同一目录的 SHA256SUMS，每行是 "<sha256>  <文件名>"。
+# 每个压缩包写一个 <文件名>.sha256，内容是一行 "<sha256>  <文件名>"。
 # 发布 workflow 按同样格式为实际上传的压缩包生成 Release 附件。
 set -euo pipefail
 
@@ -9,7 +9,7 @@ usage() {
   cat <<'EOF'
 用法: gen-sha256sums.sh <目录>
 
-为该目录中的 .tar.gz、.tgz 和 .zip 生成 SHA256SUMS。
+为该目录中的 .tar.gz、.tgz 和 .zip 各生成一个同名 .sha256 文件。
 EOF
 }
 
@@ -51,7 +51,8 @@ mapfile -t archives < <(printf '%s\n' "${archives[@]}" | sort)
 
 (
   cd "$dir"
-  sha256sum -- "${archives[@]}"
-) >"$dir/SHA256SUMS"
-
-echo "已写入 $dir/SHA256SUMS"
+  for name in "${archives[@]}"; do
+    sha256sum -- "$name" >"${name}.sha256"
+    printf '已写入 %s\n' "$dir/${name}.sha256"
+  done
+)
