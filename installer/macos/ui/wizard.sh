@@ -183,7 +183,7 @@ show_update_branch() {
       ;;
   esac
   local answer
-  answer=$(ask_text "指定版本" "输入 Release 标签，例如 1.2.0。不要加 v 前缀。" "" "上一步" "下一步")
+  answer=$(ask_text "指定版本" "输入 Release 标签，例如 v1.2.0。" "" "上一步" "下一步")
   answer=$(printf '%s' "$answer" | tr -d '\r')
   case "$answer" in
     back) return 2 ;;
@@ -192,7 +192,7 @@ show_update_branch() {
   esac
   tag=$(printf '%s' "$tag" | tr -d '[:space:]')
   if ! valid_tag "$tag"; then
-    alert "版本无效" "版本号只能包含字母、数字、点、下划线、加号和减号。"
+    alert "版本无效" "Release 标签必须是 vA.B.C，例如 v1.2.0。"
     return 2
   fi
   url=$(asset_url "$tag") || {

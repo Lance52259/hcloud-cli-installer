@@ -643,7 +643,7 @@ function Confirm-HcloudWizardPage {
             }
             $tag = $state.VersionBox.Text.Trim()
             if (-not (Test-HcloudVersionTag $tag)) {
-                Set-HcloudWizardPageError '版本号只能包含字母、数字、点、下划线、加号和减号，并且要与 Release 标签完全一致，例如 1.2.0。'
+                Set-HcloudWizardPageError 'Release 标签必须是 vA.B.C，例如 v1.2.0。'
                 return $false
             }
             $state.SpecificVersion = $tag

@@ -98,7 +98,7 @@ function New-HcloudWebRequest {
 
 function Test-HcloudVersionTag {
     param([string]$Version)
-    return $Version -match '^[A-Za-z0-9._+-]+$'
+    return $Version -match '^v[0-9]+\.[0-9]+\.[0-9]+$'
 }
 
 function Get-HcloudAssetUrl {

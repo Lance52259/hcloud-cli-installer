@@ -22,7 +22,7 @@ asset_name() {
 }
 
 valid_tag() {
-  printf '%s' "$1" | grep -Eq '^[A-Za-z0-9._+-]+$'
+  printf '%s' "$1" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'
 }
 
 asset_url() {
